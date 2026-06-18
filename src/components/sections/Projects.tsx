@@ -2,11 +2,30 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Github, ExternalLink, X, Cpu, Shield, MessageCircle, Wand2 } from 'lucide-react';
+import { Github, ExternalLink, X, Cpu, Shield, MessageCircle, Wand2, FileText } from 'lucide-react';
 
 const projects = [
   {
     id: 1,
+    title: "ResuMatch - AI Resume Analyzer & ATS Score Checker",
+    category: "AI & SaaS",
+    icon: <FileText className="text-neon-blue w-6 h-6" />,
+    shortDesc: "AI-powered web application that analyzes resumes against job descriptions to provide ATS scoring, keyword matching, and detailed improvement feedback.",
+    fullDesc: "ResuMatch is a high-performance resume analyzer and ATS score checker. It allows users to upload their resumes in PDF format, compares the content against a target job description, and uses the Google Gemini API to perform section-by-section analysis, calculate a match score, extract key skills, and generate actionable recommendations for improvement.",
+    techStack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Gemini API", "Framer Motion"],
+    features: [
+      "Dynamic ATS Score calculation based on semantic matching",
+      "Section-by-section breakdown (Experience, Skills, Projects, Education)",
+      "Automated PDF text parsing and extraction",
+      "Actionable recommendations and keyword gap analysis"
+    ],
+    github: "https://github.com/Mohdtsf/resumatch",
+    demo: "https://resumatch-kappa.vercel.app/",
+    image: "/ResuMatch.png",
+    color: "from-cyan-400 to-blue-600"
+  },
+  {
+    id: 2,
     title: "AI-Driven Network Traffic Analysis And Visualization Tool",
     category: "AI & Cyber Security",
     icon: <Cpu className="text-neon-blue w-6 h-6" />,
@@ -25,7 +44,7 @@ const projects = [
     color: "from-neon-blue to-electric-purple"
   },
   {
-    id: 2,
+    id: 3,
     title: "Image Encrypt-Decrypt Using AES With Flask",
     category: "Cryptography",
     icon: <Shield className="text-electric-purple w-6 h-6" />,
@@ -44,7 +63,7 @@ const projects = [
     color: "from-electric-purple to-pink-500"
   },
   {
-    id: 3,
+    id: 4,
     title: "Pickabook - AI Children's Book Personalization",
     category: "AI & Full-Stack",
     icon: <Wand2 className="text-pink-400 w-6 h-6" />,
@@ -58,12 +77,12 @@ const projects = [
       "Full-stack architecture with Next.js and FastAPI"
     ],
     github: "https://github.com/Mohdtsf/pickabook-prototype-assignment",
-    demo: "",
+    demo: "https://pickabook-prototype-assignment.vercel.app/",
     image: "/Pickabook - AI Children's Book Personalization.png",
     color: "from-pink-400 to-indigo-500"
   },
   {
-    id: 4,
+    id: 5,
     title: "Django Real-Time Chat Application",
     category: "Web Development",
     icon: <MessageCircle className="text-green-400 w-6 h-6" />,

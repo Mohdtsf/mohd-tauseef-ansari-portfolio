@@ -97,7 +97,7 @@ export default function Hero() {
             <a href="#projects" className="px-8 py-3 rounded-md bg-neon-blue text-black font-semibold hover:shadow-[0_0_20px_rgba(0,245,255,0.6)] transition-all">
               View Projects
             </a>
-            <a href="/mohd-tauseef-ansari-resume.pdf" target="_blank" className="px-8 py-3 rounded-md border border-glass-border glass hover:border-electric-purple hover:shadow-[0_0_20px_rgba(127,90,240,0.4)] transition-all flex items-center gap-2">
+            <a href="https://drive.google.com/file/d/1bftVBfszvL1Bq_qAuMh2ZZVVE9dY1_a0/view?usp=drive_link" target="_blank" className="px-8 py-3 rounded-md border border-glass-border glass hover:border-electric-purple hover:shadow-[0_0_20px_rgba(127,90,240,0.4)] transition-all flex items-center gap-2">
               <ArrowDown size={18} /> Download Resume
             </a>
             <a href="https://github.com/Mohdtsf" target="_blank" rel="noreferrer" className="px-8 py-3 rounded-md border border-glass-border glass hover:border-electric-green hover:shadow-[0_0_20px_rgba(0,255,127,0.4)] transition-all flex items-center gap-2">

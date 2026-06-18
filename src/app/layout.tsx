@@ -39,6 +39,13 @@ export const metadata: Metadata = {
       },
     ],
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Mohd Tauseef Ansari | Full-Stack Developer",
+    description: "Portfolio of Mohd Tauseef Ansari, a Full-Stack Developer, Cyber Security Researcher, and AI/ML Enthusiast based in New Delhi, India.",
+    images: ["/mohd-tauseefansari.png"],
+    creator: "@MoTauseefAnsari",
+  },
 };
 
 export default function RootLayout({
