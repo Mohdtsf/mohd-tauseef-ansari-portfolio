@@ -32,30 +32,67 @@ export default function Contact() {
     setIsSubmitting(true);
     setSubmitStatus('idle');
 
+    let emailSent = false;
+    const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY;
+
+    // 1. Submit to Web3Forms client-side (Web3Forms requires client-side calls on the free plan)
+    if (accessKey) {
+      try {
+        const web3Response = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+          body: JSON.stringify({
+            access_key: accessKey,
+            name: data.name,
+            email: data.email,
+            message: data.message,
+            subject: `New Portfolio Contact from ${data.name}`,
+            from_name: 'Portfolio Contact Form',
+          }),
+        });
+
+        const web3Result = await web3Response.json();
+        if (web3Response.ok && web3Result.success) {
+          emailSent = true;
+        } else {
+          // Log the full response so the actual reason (invalid key, blocked IP, etc.) is visible
+          console.error("Web3Forms submission failed:", JSON.stringify(web3Result, null, 2));
+        }
+      } catch (web3Error) {
+        console.error("Failed to submit to Web3Forms:", web3Error);
+      }
+    }
+
+    // 2. Notify the server: it saves to MongoDB and, if Web3Forms didn't deliver,
+    //    sends the email via Nodemailer so your inbox always gets notified.
+    let apiOk = false;
     try {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+        body: JSON.stringify({
+          ...data,
+          web3FormsSuccess: emailSent,
+        }),
       });
-
-      if (res.ok) {
-        setSubmitStatus('success');
-        reset();
-      } else {
-        setSubmitStatus('error');
-      }
+      apiOk = res.ok;
     } catch (error) {
-      console.error(error);
-      setSubmitStatus('error');
-    } finally {
-      setIsSubmitting(false);
-
-      // Reset status after a few seconds on success
-      if (submitStatus !== 'error') {
-        setTimeout(() => setSubmitStatus('idle'), 5000);
-      }
+      console.error("Local API submission error:", error);
     }
+
+    // Success only when the message was actually delivered (Web3Forms or Nodemailer) or recorded
+    if (emailSent || apiOk) {
+      setSubmitStatus('success');
+      reset();
+      setTimeout(() => setSubmitStatus('idle'), 5000);
+    } else {
+      setSubmitStatus('error');
+    }
+
+    setIsSubmitting(false);
   };
 
   return (
