@@ -1,83 +1,87 @@
-'use client';
+"use client";
 
-import { motion } from 'framer-motion';
-import { BookOpen, ExternalLink, Award, FileText } from 'lucide-react';
+import { useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+import { ArrowUpRight, Award } from "lucide-react";
+import { RESEARCH_PUBLICATION } from "@/data/portfolio";
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 export default function Research() {
+  const ref = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const q = gsap.utils.selector(ref);
+      gsap.fromTo(
+        q(".cb-card"),
+        { y: 26, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.7,
+          stagger: 0.08,
+          ease: "power3.out",
+          clearProps: "opacity,transform",
+          immediateRender: false,
+          scrollTrigger: {
+            trigger: ref.current,
+            start: "top 92%",
+            once: true,
+          },
+        }
+      );
+    },
+    { scope: ref }
+  );
+
   return (
-    <section id="research" className="py-24 relative overflow-hidden">
-      {/* Background glow */}
-      <div className="absolute top-1/2 right-0 -translate-y-1/2 w-[500px] h-[500px] bg-neon-blue/5 rounded-full blur-[120px] pointer-events-none"></div>
-
-      <div className="container mx-auto px-6 max-w-7xl relative z-10">
-
-        <div className="mb-16 md:mb-24 flex flex-col items-center md:items-start tracking-tight">
-          <motion.h2
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            className="text-4xl md:text-5xl font-bold mb-6 flex items-center gap-4"
-          >
-            Research & Publications
-          </motion.h2>
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="w-full h-px bg-glass-border relative"
-          >
-            <div className="absolute top-0 left-0 h-full w-32 bg-electric-purple"></div>
-          </motion.div>
-        </div>
-
-        <div className="max-w-4xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="glass-panel p-8 md:p-12 rounded-3xl border-neon-blue/20 relative overflow-hidden group hover:border-electric-purple/40 transition-colors duration-500"
-          >
-            {/* Top right decorative element */}
-            <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:opacity-20 transition-opacity duration-500 text-neon-blue">
-              <BookOpen size={120} />
-            </div>
-
-            <div className="relative z-10">
-              <div className="flex flex-wrap items-center gap-4 mb-6">
-                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-electric-purple/20 text-electric-purple border border-electric-purple/30 text-xs font-bold uppercase tracking-wider">
-                  <Award size={14} /> Scopus Indexed
-                </span>
-                <span className="text-gray-400 text-sm font-mono border-l border-glass-border pl-4">
-                  Journal of Information Systems Engineering and Management
-                </span>
-              </div>
-
-              <h3 className="text-2xl md:text-3xl font-bold text-white leading-snug mb-6 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-white group-hover:to-neon-blue transition-all duration-300">
-                A Hybrid Encryption Framework Combining AES S-Box Substitution with Modified ChaCha Stream Cipher
-              </h3>
-
-              <div className="mb-8">
-                <h4 className="text-neon-blue font-semibold mb-3 flex items-center gap-2">
-                  <FileText size={18} /> Abstract Preview
-                </h4>
-                <p className="text-gray-300 line-clamp-4 leading-relaxed max-w-3xl">
-                  The rapid integration of Internet of Things (IoT) devices into modern healthcare creates significant security risks for sensitive patient data. Medical images are particularly vulnerable due to their large file sizes and high pixel redundancy, yet conventional encryption algorithms are often too computationally intensive for the resource-constrained hardware found in IoT devices. This paper proposes a novel hybrid encryption framework designed to resolve this security-performance trade-off. Our method first employs the AES S-box to introduce strong confusion, using its proven non-linear substitution to obscure statistical patterns within the image. Subsequently, a performance-optimized, reduced-round ChaCha20 stream cipher is used to achieve rapid diffusion. This stage ensures that even a single-bit change in the input is spread unpredictably across the entire ciphertext, making the output highly randomized. Experimental analysis confirms the framework's robust security. The scheme achieves an information entropy of ~7.997, indicating near-perfect randomness, while reducing pixel correlation coefficients to negligible values. A Number of Pixel Change Rate (NPCR) exceeding 99.5% for single-bit variations highlights its strong avalanche effect and resilience against differential cryptanalysis. By delivering these strong security guarantees with faster encryption speeds and minimal memory overhead, our hybrid framework presents a practical and scalable solution for securing sensitive medical images in real-time Internet of Health Systems (IoHS) applications like remote diagnostics and secure mobile health.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-4 pt-6 border-t border-glass-border/50">
+    <section id="research" ref={ref} className="px-3 sm:px-6 py-8 bg-[#f5f5f2]">
+      {/* Focused Cobalt-Blue Showcase Panel (Portfon Ref 7 inspiration!) */}
+      <div className="mx-auto max-w-[1440px] rounded-[2.25rem] sm:rounded-[3rem] cobalt-panel text-white px-5 sm:px-10 lg:px-14 py-16 sm:py-22">
+        <div className="mx-auto max-w-6xl">
+          <div className="cb-card grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-8 space-y-5">
+              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur text-xs font-semibold uppercase tracking-wider text-[#d4f84a]">
+                <Award size={13} />
+                {RESEARCH_PUBLICATION.badge} · JISEM
+              </span>
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-[-0.03em] leading-[1.1]">
+                {RESEARCH_PUBLICATION.title}
+              </h2>
+              <p className="text-sm sm:text-base text-white/80 leading-relaxed max-w-2xl">
+                {RESEARCH_PUBLICATION.summary}
+              </p>
+              <div className="pt-2">
                 <a
-                  href="https://www.jisem-journal.com/index.php/journal/article/view/12619"
+                  href={RESEARCH_PUBLICATION.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="px-6 py-3 rounded-lg bg-white/5 border border-glass-border hover:bg-neon-blue/10 hover:border-neon-blue/50 text-white transition-all flex items-center gap-2 group/btn font-medium"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-[#0b0b0d] text-sm font-bold hover:bg-[#d4f84a] transition-colors"
                 >
-                  Read Full Publication
-                  <ExternalLink size={18} className="text-neon-blue group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5 transition-transform" />
+                  Read Full Paper <ArrowUpRight size={15} />
                 </a>
               </div>
             </div>
-          </motion.div>
+
+            <div className="lg:col-span-4 grid grid-cols-2 lg:grid-cols-1 gap-4">
+              {RESEARCH_PUBLICATION.metrics.map((m) => (
+                <div
+                  key={m.label}
+                  className="rounded-3xl bg-white/12 backdrop-blur-xl border border-white/20 p-6 sm:p-7"
+                >
+                  <p className="text-3xl sm:text-4xl font-extrabold text-[#d4f84a] tracking-tight">
+                    {m.value}
+                  </p>
+                  <p className="text-xs sm:text-sm text-white/85 mt-1.5 font-medium">
+                    {m.label}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </section>

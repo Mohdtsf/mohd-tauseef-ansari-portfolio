@@ -1,108 +1,134 @@
-'use client'
-import Link from 'next/link'
-import { Logo } from '@/components/logo'
-import { Menu, X } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import React from 'react'
-import { cn } from '@/lib/utils'
+"use client";
 
-const menuItems = [
-  { name: 'About', href: '#about' },
-  { name: 'Skills', href: '#skills' },
-  { name: 'Projects', href: '#projects' },
-  { name: 'Research', href: '#research' },
-  { name: 'Contact', href: '#contact' },
-]
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowUpRight, Menu, X } from "lucide-react";
+import { Logo } from "@/components/logo";
+import { SITE_CONFIG } from "@/data/portfolio";
+import { cn } from "@/lib/utils";
+
+const NAV_ITEMS = [
+  { name: "Home", href: "#hero" },
+  { name: "About", href: "#about" },
+  { name: "Projects", href: "#projects" },
+  { name: "Journey", href: "#journey" },
+  { name: "Clients", href: "#freelancing" },
+  { name: "Stack", href: "#skills" },
+  { name: "Contact", href: "#contact" },
+];
 
 export default function Navbar() {
-  const [menuState, setMenuState] = React.useState(false)
-  const [isScrolled, setIsScrolled] = React.useState(false)
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [activeId, setActiveId] = useState("#hero");
 
-  React.useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50)
-    }
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
+  useEffect(() => {
+    const sections = NAV_ITEMS.map((i) =>
+      document.getElementById(i.href.slice(1))
+    ).filter((el): el is HTMLElement => Boolean(el));
+    if (!sections.length) return;
+
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActiveId(`#${entry.target.id}`);
+        });
+      },
+      { rootMargin: "-40% 0px -45% 0px", threshold: 0.01 }
+    );
+    sections.forEach((s) => obs.observe(s));
+    return () => obs.disconnect();
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [menuOpen]);
 
   return (
-    <header>
+    <header className="fixed top-4 inset-x-0 z-50 px-4 pointer-events-none flex justify-center">
+      {/* Floating Centered Pill Nav — inspired by Baskara & Jim Carter */}
       <nav
-        data-state={menuState && 'active'}
-        className="fixed z-50 w-full px-2">
-        <div className={cn('mx-auto mt-2 max-w-7xl px-6 transition-all duration-300 lg:px-12', isScrolled && 'bg-background/50 max-w-4xl rounded-2xl backdrop-blur-lg lg:px-5')}>
-          <div className="relative flex flex-wrap items-center justify-between gap-6 py-3 lg:gap-0 lg:py-4">
-            <div className="flex w-full justify-between lg:w-auto">
+        aria-label="Primary navigation"
+        className="pointer-events-auto flex items-center justify-between gap-2 sm:gap-4 rounded-full bg-white/88 backdrop-blur-xl border border-black/10 pl-3 pr-2 py-2 shadow-[0_12px_36px_rgba(0,0,0,0.08)] max-w-fit w-full sm:w-auto"
+      >
+        <Link href="#hero" aria-label="Home" className="pr-2 shrink-0">
+          <Logo />
+        </Link>
+
+        <ul className="hidden md:flex items-center gap-0.5">
+          {NAV_ITEMS.map((item) => (
+            <li key={item.href}>
               <Link
-                href="/"
-                aria-label="home"
-                className="flex items-center space-x-2">
-                <Logo />
+                href={item.href}
+                className={cn(
+                  "px-3.5 py-1.5 rounded-full text-xs font-medium transition-all duration-200",
+                  activeId === item.href
+                    ? "bg-[#0b0b0d] text-[#d4f84a]"
+                    : "text-[#5c5c66] hover:text-[#0b0b0d]"
+                )}
+              >
+                {item.name}
               </Link>
+            </li>
+          ))}
+        </ul>
 
-              <button
-                onClick={() => setMenuState(!menuState)}
-                aria-label={menuState === true ? 'Close Menu' : 'Open Menu'}
-                className="relative z-50 block cursor-pointer p-2 lg:hidden text-gray-300 hover:text-white transition-colors">
-                {menuState ? <X size={28} /> : <Menu size={28} />}
-              </button>
-            </div>
+        <a
+          href={SITE_CONFIG.resumeUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          download={SITE_CONFIG.resumeFilename}
+          className="hidden md:inline-flex items-center gap-1 px-4 py-1.5 rounded-full bg-[#d4f84a] text-[#0b0b0d] text-xs font-semibold hover:bg-[#b9e126] transition-colors shrink-0"
+        >
+          Resume <ArrowUpRight size={13} />
+        </a>
 
-            <div className="absolute inset-0 m-auto hidden size-fit lg:block">
-              <ul className="flex gap-8 text-sm">
-                {menuItems.map((item, index) => (
-                  <li key={index}>
-                    <Link
-                      href={item.href}
-                      className="text-gray-300 hover:text-white hover:text-shadow-neon font-medium transition-all block duration-150">
-                      <span>{item.name}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Mobile & Desktop Buttons */}
-            <div className={cn("bg-background/50 backdrop-blur-md mb-6 w-full flex-wrap items-center justify-end space-y-8 rounded-3xl border border-white/10 p-6 shadow-2xl md:flex-nowrap lg:m-0 lg:flex lg:w-fit lg:gap-6 lg:space-y-0 lg:border-transparent lg:bg-transparent lg:p-0 lg:shadow-none", menuState ? "block" : "hidden")}>
-              <div className="lg:hidden">
-                <ul className="space-y-6 text-base">
-                  {menuItems.map((item, index) => (
-                    <li key={index}>
-                      <Link
-                        href={item.href}
-                        onClick={() => setMenuState(false)}
-                        className="text-gray-300 hover:text-white font-medium block duration-150">
-                        <span>{item.name}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="flex w-full flex-col space-y-3 sm:flex-row sm:gap-3 sm:space-y-0 md:w-fit mt-6 lg:mt-0">
-                {/* <Button
-                  asChild
-                  variant="outline"
-                  size="sm"
-                  className="w-full sm:w-auto lg:hidden">
-                  <Link href="https://github.com/Mohdtsf" target="_blank">
-                    <span>Github</span>
-                  </Link>
-                </Button> */}
-                <Button
-                  asChild
-                  size="sm"
-                  className={cn("w-full sm:w-auto", isScrolled ? 'lg:inline-flex' : '')}>
-                  <a href="https://drive.google.com/file/d/1bftVBfszvL1Bq_qAuMh2ZZVVE9dY1_a0/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
-                    <span>Resume</span>
-                  </a>
-                </Button>
-                {/* Keep the "Resume" visible un-scrolled on Desktop too to retain previous UX, or just follow their exact code where it's only on scroll. Their logic was `lg:inline-flex` if scrolled else `hidden`. I will honor it exactly: */}
-              </div>
-            </div>
-          </div>
-        </div>
+        <button
+          type="button"
+          suppressHydrationWarning
+          onClick={() => setMenuOpen((p) => !p)}
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          className="md:hidden p-2 rounded-full bg-[#0b0b0d] text-white"
+        >
+          {menuOpen ? <X size={16} /> : <Menu size={16} />}
+        </button>
       </nav>
+
+      {/* Mobile Drawer */}
+      <div
+        className={cn(
+          "md:hidden fixed inset-0 z-40 bg-[#0b0b0d] text-white flex flex-col justify-between p-8 pt-28 transition-all duration-300 pointer-events-auto",
+          menuOpen
+            ? "opacity-100 visible"
+            : "opacity-0 invisible pointer-events-none"
+        )}
+      >
+        <ul className="space-y-5">
+          {NAV_ITEMS.map((item) => (
+            <li key={item.href} className="border-b border-white/10 pb-4">
+              <Link
+                href={item.href}
+                onClick={() => setMenuOpen(false)}
+                className="text-3xl font-bold tracking-tight hover:text-[#d4f84a] transition-colors"
+              >
+                {item.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <a
+          href={SITE_CONFIG.resumeUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          download={SITE_CONFIG.resumeFilename}
+          onClick={() => setMenuOpen(false)}
+          className="inline-flex items-center justify-center gap-2 py-4 rounded-full bg-[#d4f84a] text-[#0b0b0d] font-bold text-sm"
+        >
+          Download Resume <ArrowUpRight size={16} />
+        </a>
+      </div>
     </header>
-  )
+  );
 }

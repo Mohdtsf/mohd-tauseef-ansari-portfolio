@@ -1,15 +1,15 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
-import { Send, CheckCircle, AlertCircle, Mail, MapPin } from 'lucide-react';
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { Check, CheckCircle, Copy, Mail, Phone, Send } from "lucide-react";
+import { SITE_CONFIG } from "@/data/portfolio";
 
 const formSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters"),
-  email: z.string().email("Please enter a valid email address"),
+  name: z.string().min(2, "Please enter your name"),
+  email: z.string().email("Please enter a valid email"),
   message: z.string().min(10, "Message must be at least 10 characters"),
 });
 
@@ -17,32 +17,40 @@ type FormData = z.infer<typeof formSchema>;
 
 export default function Contact() {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
+  const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
+  const [copied, setCopied] = useState<"email" | "phone" | null>(null);
 
   const {
     register,
     handleSubmit,
     reset,
-    formState: { errors }
-  } = useForm<FormData>({
-    resolver: zodResolver(formSchema)
-  });
+    formState: { errors },
+  } = useForm<FormData>({ resolver: zodResolver(formSchema) });
+
+  const copy = async (key: "email" | "phone", val: string) => {
+    try {
+      await navigator.clipboard.writeText(val);
+      setCopied(key);
+      setTimeout(() => setCopied(null), 1800);
+    } catch {
+      // ignore
+    }
+  };
 
   const onSubmit = async (data: FormData) => {
     setIsSubmitting(true);
-    setSubmitStatus('idle');
+    setStatus("idle");
 
     let emailSent = false;
     const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY;
 
-    // 1. Submit to Web3Forms client-side (Web3Forms requires client-side calls on the free plan)
     if (accessKey) {
       try {
-        const web3Response = await fetch('https://api.web3forms.com/submit', {
-          method: 'POST',
+        const res = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
           headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
+            "Content-Type": "application/json",
+            Accept: "application/json",
           },
           body: JSON.stringify({
             access_key: accessKey,
@@ -50,191 +58,174 @@ export default function Contact() {
             email: data.email,
             message: data.message,
             subject: `New Portfolio Contact from ${data.name}`,
-            from_name: 'Portfolio Contact Form',
           }),
         });
-
-        const web3Result = await web3Response.json();
-        if (web3Response.ok && web3Result.success) {
-          emailSent = true;
-        } else {
-          // Log the full response so the actual reason (invalid key, blocked IP, etc.) is visible
-          console.error("Web3Forms submission failed:", JSON.stringify(web3Result, null, 2));
-        }
-      } catch (web3Error) {
-        console.error("Failed to submit to Web3Forms:", web3Error);
+        const json = await res.json();
+        if (res.ok && json.success) emailSent = true;
+      } catch {
+        // fall through
       }
     }
 
-    // 2. Notify the server: it saves to MongoDB and, if Web3Forms didn't deliver,
-    //    sends the email via Nodemailer so your inbox always gets notified.
     let apiOk = false;
     try {
-      const res = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...data,
-          web3FormsSuccess: emailSent,
-        }),
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...data, web3FormsSuccess: emailSent }),
       });
       apiOk = res.ok;
-    } catch (error) {
-      console.error("Local API submission error:", error);
+    } catch {
+      // ignore
     }
 
-    // Success only when the message was actually delivered (Web3Forms or Nodemailer) or recorded
     if (emailSent || apiOk) {
-      setSubmitStatus('success');
+      setStatus("success");
       reset();
-      setTimeout(() => setSubmitStatus('idle'), 5000);
+      setTimeout(() => setStatus("idle"), 5000);
     } else {
-      setSubmitStatus('error');
+      setStatus("error");
     }
-
     setIsSubmitting(false);
   };
 
   return (
-    <section id="contact" className="py-24 relative overflow-hidden">
-      {/* Background glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-lg h-[500px] bg-electric-purple/10 rounded-full blur-[120px] pointer-events-none"></div>
+    <section
+      id="contact"
+      className="px-3 sm:px-6 pt-6 pb-14 bg-[#f5f5f2] text-[#0b0b0d]"
+    >
+      {/* Punchy Electric-Lime CTA Banner (EXACT Baskara Ref 5 + Elian Ross Ref 2 vibe!) */}
+      <div className="mx-auto max-w-[1440px] rounded-[2.25rem] sm:rounded-[3rem] bg-[#d4f84a] px-6 sm:px-12 lg:px-16 py-16 sm:py-24">
+        <div className="mx-auto max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          {/* Left Callout */}
+          <div className="lg:col-span-6 space-y-6">
+            <span className="text-xs font-mono uppercase tracking-[0.2em] text-[#0b0b0d]/65 block">
+              (Let&apos;s Talk)
+            </span>
+            <h2 className="text-4xl sm:text-6xl font-extrabold tracking-[-0.045em] leading-[0.98] text-[#0b0b0d]">
+              Let&apos;s Build Something{" "}
+              <span className="font-serif-italic font-normal text-[1.12em]">
+                Amazing.
+              </span>
+            </h2>
+            <p className="text-base text-[#0b0b0d]/75 max-w-md leading-relaxed">
+              Open to AI/ML Engineer, Full-Stack Developer roles, and freelance projects.
+            </p>
 
-      <div className="container mx-auto px-6 max-w-7xl relative z-10">
-
-        <div className="mb-16 md:mb-24 flex flex-col items-center text-center">
-          <motion.h2
-            initial={{ opacity: 0, y: -20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-4xl md:text-5xl font-bold mb-6 flex items-center justify-center gap-4"
-          >
-            Get In Touch
-          </motion.h2>
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-gray-400 max-w-2xl text-lg"
-          >
-            I'm currently open for new opportunities. Whether you have a question, a project proposal, or just want to say hi, I'll try my best to get back to you!
-          </motion.p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-12 max-w-5xl mx-auto">
-
-          {/* Contact Info */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            className="md:col-span-2 space-y-8"
-          >
-            <div className="glass p-8 rounded-2xl border-neon-blue/20 hover:border-electric-purple/40 transition-colors h-full flex flex-col justify-center gap-8 shadow-[0_4px_30px_rgba(0,0,0,0.5)]">
-
-              <div className="flex items-start gap-4">
-                <div className="p-4 rounded-xl bg-neon-blue/10 text-neon-blue border border-neon-blue/20">
-                  <Mail size={24} />
-                </div>
-                <div>
-                  <h4 className="text-white font-semibold mb-1">Email</h4>
-                  <a href="mailto:mohdtauseefansari34@gmail.com" className="text-gray-400 hover:text-neon-blue transition-colors text-sm md:text-base break-all">
-                    mohdtauseefansari34<br />@gmail.com
-                  </a>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-4">
-                <div className="p-4 rounded-xl bg-electric-purple/10 text-electric-purple border border-electric-purple/20">
-                  <MapPin size={24} />
-                </div>
-                <div>
-                  <h4 className="text-white font-semibold mb-1">Location</h4>
-                  <p className="text-gray-400 text-sm md:text-base">
-                    New Delhi, India<br />
-                    <span className="text-xs text-gray-500 mt-1 block">Available for remote work</span>
-                  </p>
-                </div>
-              </div>
-
-            </div>
-          </motion.div>
-
-          {/* Contact Form */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            className="md:col-span-3"
-          >
-            <form onSubmit={handleSubmit(onSubmit)} className="glass p-8 rounded-2xl border-glass-border shadow-[0_4px_30px_rgba(0,0,0,0.5)] flex flex-col gap-6">
-
-              <div className="flex flex-col gap-1.5 border-b border-glass-border focus-within:border-neon-blue transition-colors pb-2 relative group">
-                <label htmlFor="name" className="text-sm font-mono text-gray-400 group-focus-within:text-neon-blue transition-colors">Name</label>
-                <input
-                  id="name"
-                  type="text"
-                  className="bg-transparent border-none outline-none text-white focus:ring-0 px-0 w-full"
-                  placeholder="John Doe"
-                  {...register("name")}
-                />
-                {errors.name && <span className="absolute bottom-[-20px] left-0 text-xs text-red-400">{errors.name.message}</span>}
-              </div>
-
-              <div className="flex flex-col gap-1.5 border-b border-glass-border focus-within:border-neon-blue transition-colors pb-2 relative group mt-4">
-                <label htmlFor="email" className="text-sm font-mono text-gray-400 group-focus-within:text-neon-blue transition-colors">Email</label>
-                <input
-                  id="email"
-                  type="email"
-                  className="bg-transparent border-none outline-none text-white focus:ring-0 px-0 w-full"
-                  placeholder="john@example.com"
-                  {...register("email")}
-                />
-                {errors.email && <span className="absolute bottom-[-20px] left-0 text-xs text-red-400">{errors.email.message}</span>}
-              </div>
-
-              <div className="flex flex-col gap-1.5 border-b border-glass-border focus-within:border-electric-purple transition-colors pb-2 relative group mt-4">
-                <label htmlFor="message" className="text-sm font-mono text-gray-400 group-focus-within:text-electric-purple transition-colors">Message</label>
-                <textarea
-                  id="message"
-                  className="bg-transparent border-none outline-none text-white focus:ring-0 px-0 w-full resize-none h-32"
-                  placeholder="Hello, I'd like to talk about..."
-                  {...register("message")}
-                />
-                {errors.message && <span className="absolute bottom-[-20px] left-0 text-xs text-red-400">{errors.message.message}</span>}
-              </div>
-
+            <div className="flex flex-wrap gap-3 pt-2">
               <button
-                type="submit"
-                disabled={isSubmitting}
-                className="mt-6 flex items-center justify-center gap-2 w-full py-4 rounded-xl bg-white/5 border border-glass-border text-white font-medium hover:bg-neon-blue hover:text-black hover:border-neon-blue transition-all disabled:opacity-50 disabled:cursor-not-allowed group/btn"
+                type="button"
+                suppressHydrationWarning
+                onClick={() => copy("email", SITE_CONFIG.email)}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#0b0b0d] text-white text-xs sm:text-sm font-medium hover:bg-black/80 transition-colors cursor-pointer"
               >
-                {isSubmitting ? (
-                  <span className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
+                <Mail size={14} className="text-[#d4f84a]" />
+                <span>{SITE_CONFIG.email}</span>
+                {copied === "email" ? (
+                  <Check size={13} className="text-[#d4f84a]" />
                 ) : (
-                  <>
-                    Send Message
-                    <Send size={18} className="group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1 transition-transform" />
-                  </>
+                  <Copy size={13} className="text-white/50" />
                 )}
               </button>
 
-              {/* Status Messages */}
-              {submitStatus === 'success' && (
-                <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-2 text-green-400 bg-green-400/10 p-3 rounded-lg border border-green-400/20 text-sm">
-                  <CheckCircle size={18} /> Message sent successfully! I'll get back to you soon.
-                </motion.div>
-              )}
-              {submitStatus === 'error' && (
-                <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-2 text-red-400 bg-red-400/10 p-3 rounded-lg border border-red-400/20 text-sm">
-                  <AlertCircle size={18} /> Something went wrong. Please try again later.
-                </motion.div>
-              )}
+              <button
+                type="button"
+                suppressHydrationWarning
+                onClick={() => copy("phone", SITE_CONFIG.phone)}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white text-[#0b0b0d] text-xs sm:text-sm font-medium hover:bg-white/85 transition-colors cursor-pointer"
+              >
+                <Phone size={14} />
+                <span>{SITE_CONFIG.phone}</span>
+                {copied === "phone" ? (
+                  <Check size={13} className="text-emerald-600" />
+                ) : (
+                  <Copy size={13} className="text-black/40" />
+                )}
+              </button>
+            </div>
+          </div>
 
-            </form>
-          </motion.div>
+          {/* Right Crisp White Form Card */}
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            className="lg:col-span-6 rounded-3xl bg-white p-7 sm:p-9 shadow-[0_24px_60px_rgba(11,11,13,0.12)] space-y-5"
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <input
+                  id="name"
+                  type="text"
+                  suppressHydrationWarning
+                  placeholder="Your name"
+                  aria-label="Name"
+                  className="w-full rounded-2xl bg-[#f5f5f2] border border-black/[0.08] focus:border-[#0b0b0d] px-4 py-3.5 text-sm text-[#0b0b0d] placeholder:text-[#5c5c66]/70 outline-none transition-colors"
+                  {...register("name")}
+                />
+                {errors.name && (
+                  <p className="text-xs text-red-600 mt-1.5 pl-1">
+                    {errors.name.message}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <input
+                  id="email"
+                  type="email"
+                  suppressHydrationWarning
+                  placeholder="Email address"
+                  aria-label="Email"
+                  className="w-full rounded-2xl bg-[#f5f5f2] border border-black/[0.08] focus:border-[#0b0b0d] px-4 py-3.5 text-sm text-[#0b0b0d] placeholder:text-[#5c5c66]/70 outline-none transition-colors"
+                  {...register("email")}
+                />
+                {errors.email && (
+                  <p className="text-xs text-red-600 mt-1.5 pl-1">
+                    {errors.email.message}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <textarea
+                id="message"
+                suppressHydrationWarning
+                placeholder="Tell me about your role or project..."
+                aria-label="Message"
+                className="w-full rounded-2xl bg-[#f5f5f2] border border-black/[0.08] focus:border-[#0b0b0d] px-4 py-3.5 text-sm text-[#0b0b0d] placeholder:text-[#5c5c66]/70 outline-none transition-colors h-28 resize-none"
+                {...register("message")}
+              />
+              {errors.message && (
+                <p className="text-xs text-red-600 mt-1.5 pl-1">
+                  {errors.message.message}
+                </p>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <button
+                type="submit"
+                suppressHydrationWarning
+                disabled={isSubmitting}
+                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#0b0b0d] text-white text-sm font-semibold hover:bg-[#222228] transition-colors disabled:opacity-50 cursor-pointer"
+              >
+                {isSubmitting ? "Sending..." : "Send Message"}
+                <Send size={14} />
+              </button>
+
+              {status === "success" && (
+                <span className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700">
+                  <CheckCircle size={16} /> Message sent!
+                </span>
+              )}
+              {status === "error" && (
+                <span className="text-xs text-red-600">
+                  Could not send — please email directly.
+                </span>
+              )}
+            </div>
+          </form>
         </div>
-
       </div>
     </section>
   );

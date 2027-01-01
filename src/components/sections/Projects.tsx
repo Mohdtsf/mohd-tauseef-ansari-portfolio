@@ -1,275 +1,312 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Github, ExternalLink, X, Cpu, Shield, MessageCircle, Wand2, FileText } from 'lucide-react';
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowUpRight, Github, X } from "lucide-react";
+import { PROJECTS, SITE_CONFIG, type ProjectItem } from "@/data/portfolio";
 
-const projects = [
-  {
-    id: 1,
-    title: "ResuMatch - AI Resume Analyzer & ATS Score Checker",
-    category: "AI & SaaS",
-    icon: <FileText className="text-neon-blue w-6 h-6" />,
-    shortDesc: "AI-powered web application that analyzes resumes against job descriptions to provide ATS scoring, keyword matching, and detailed improvement feedback.",
-    fullDesc: "ResuMatch is a high-performance resume analyzer and ATS score checker. It allows users to upload their resumes in PDF format, compares the content against a target job description, and uses the Google Gemini API to perform section-by-section analysis, calculate a match score, extract key skills, and generate actionable recommendations for improvement.",
-    techStack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Gemini API", "Framer Motion"],
-    features: [
-      "Dynamic ATS Score calculation based on semantic matching",
-      "Section-by-section breakdown (Experience, Skills, Projects, Education)",
-      "Automated PDF text parsing and extraction",
-      "Actionable recommendations and keyword gap analysis"
-    ],
-    github: "https://github.com/Mohdtsf/resumatch",
-    demo: "https://resumatch-kappa.vercel.app/",
-    image: "/ResuMatch.png",
-    color: "from-cyan-400 to-blue-600"
-  },
-  {
-    id: 2,
-    title: "AI-Driven Network Traffic Analysis And Visualization Tool",
-    category: "AI & Cyber Security",
-    icon: <Cpu className="text-neon-blue w-6 h-6" />,
-    shortDesc: "Real-time anomaly detection system using Isolation Forest to identify network intrusions and malicious traffic.",
-    fullDesc: "A comprehensive network monitoring solution built to detect zero-day attacks and unusual traffic patterns. It leverages Python for backend data processing and model inference (Isolation Forest) and feeds real-time alerts to a Next.js dashboard.",
-    techStack: ["Python", "Isolation Forest", "Next.js", "WebSockets", "Pandas", "Tailwind CSS"],
-    features: [
-      "Real-time Dashboard for traffic visualization",
-      "Authentication System for secure access",
-      "Drill-down filters for analyzing specific subnets",
-      "Feedback learning system to improve model accuracy over time"
-    ],
-    github: "https://github.com/Mohdtsf",
-    demo: "", // Leave empty if there is no live demo
-    image: "/AI-Driven Network Traffic Analysis And Visualization Tool.png", // Add project image absolute/relative path here
-    color: "from-neon-blue to-electric-purple"
-  },
-  {
-    id: 3,
-    title: "Image Encrypt-Decrypt Using AES With Flask",
-    category: "Cryptography",
-    icon: <Shield className="text-electric-purple w-6 h-6" />,
-    shortDesc: "Secure local web utility for encrypting and decrypting images using AES standard with SHA-256 keys.",
-    fullDesc: "A robust cryptographic tool demonstrating secure local processing. It uses advanced AES symmetric encryption to lock down images, requiring a SHA-256 hashed password key to unlock. Built with Flask to provide a modern, accessible web interface over the Python backend.",
-    techStack: ["Flask", "Python", "AES Encryption", "SHA-256", "HTML/CSS"],
-    features: [
-      "Military-grade AES encryption",
-      "SHA-256 hashing for key management",
-      "Secure file upload without saving plain data",
-      "Live encryption/decryption demo UI"
-    ],
-    github: "https://github.com/Mohdtsf",
-    demo: "https://image-encrypt-decrypt-using-aes-with-flask.vercel.app/", // Leave empty if there is no live demo
-    image: "/Image Encrypt-Decrypt Using AES With Flask.png",
-    color: "from-electric-purple to-pink-500"
-  },
-  {
-    id: 4,
-    title: "Pickabook - AI Children's Book Personalization",
-    category: "AI & Full-Stack",
-    icon: <Wand2 className="text-pink-400 w-6 h-6" />,
-    shortDesc: "End-to-end prototype that personalizes a children's book illustration using a user photo via facial detection and Replicate img2img.",
-    fullDesc: "A complete prototype application where users can upload a child's photo, which is processed using MediaPipe for face detection and cropped. The face is then stylized using Replicate's img2img AI models and seamlessly pasted into a provided illustration template using Pillow and OpenCV. Built with a FastAPI backend and a modern Next.js frontend.",
-    techStack: ["Next.js", "FastAPI", "Python", "Replicate API", "MediaPipe", "OpenCV"],
-    features: [
-      "Automated face detection and cropping using MediaPipe",
-      "AI Image stylization via Replicate img2img models",
-      "Seamless insertion into illustration templates",
-      "Full-stack architecture with Next.js and FastAPI"
-    ],
-    github: "https://github.com/Mohdtsf/pickabook-prototype-assignment",
-    demo: "https://pickabook-prototype-assignment.vercel.app/",
-    image: "/Pickabook - AI Children's Book Personalization.png",
-    color: "from-pink-400 to-indigo-500"
-  },
-  {
-    id: 5,
-    title: "Django Real-Time Chat Application",
-    category: "Web Development",
-    icon: <MessageCircle className="text-green-400 w-6 h-6" />,
-    shortDesc: "A real-time chat application built with Django for the backend and WebSockets for seamless real-time communication.",
-    fullDesc: "A robust real-time chatting platform featuring user registration, authentication, and instant messaging between users. It leverages Django Channels and WebSockets to handle concurrent real-time connections, alongside a responsive UI featuring a fixed navbar and collapsible menus. Messages are securely stored in the database for persistence.",
-    techStack: ["Django", "Python", "WebSockets", "Django Channels", "HTML/CSS/JS"],
-    features: [
-      "User registration and secure authentication",
-      "Real-time instant messaging using WebSockets",
-      "Responsive design with collapsible chat menus",
-      "Persistent chat history stored in SQL database"
-    ],
-    github: "https://github.com/Mohdtsf/Chatting-App-Using-Django",
-    demo: "",
-    image: "/Django Real-Time Chat Application.png",
-    color: "from-green-400 to-teal-500"
-  }
-];
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 export default function Projects() {
-  const [selectedProject, setSelectedProject] = useState<number | null>(null);
+  const ref = useRef<HTMLElement>(null);
+  const [selected, setSelected] = useState<ProjectItem | null>(null);
 
-  const project = selectedProject ? projects.find(p => p.id === selectedProject) : null;
+  const featured = PROJECTS.slice(0, 2);
+  const secondary = PROJECTS.slice(2);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelected(null);
+    };
+    if (selected) {
+      document.body.style.overflow = "hidden";
+      window.addEventListener("keydown", onKey);
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [selected]);
+
+  useGSAP(
+    () => {
+      const q = gsap.utils.selector(ref);
+      gsap.fromTo(
+        q(".proj-card"),
+        { y: 28, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.7,
+          stagger: 0.08,
+          ease: "power3.out",
+          clearProps: "opacity,transform",
+          immediateRender: false,
+          scrollTrigger: {
+            trigger: ref.current,
+            start: "top 92%",
+            once: true,
+          },
+        }
+      );
+    },
+    { scope: ref }
+  );
 
   return (
-    <section id="projects" className="py-24 relative overflow-hidden">
-      <div className="container mx-auto px-6 max-w-7xl relative z-10">
-
-        <div className="mb-16 md:mb-24 flex flex-col items-center md:items-start tracking-tight">
-          <motion.h2
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            className="text-4xl md:text-5xl font-bold mb-6 flex items-center gap-4"
-          >
-            Featured Projects
-          </motion.h2>
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="w-full h-px bg-glass-border relative"
-          >
-            <div className="absolute top-0 left-0 h-full w-32 bg-neon-blue"></div>
-          </motion.div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-          {projects.map((proj, idx) => (
-            <motion.div
-              key={proj.id}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: idx * 0.2 }}
-              className="group relative cursor-pointer"
-              onClick={() => setSelectedProject(proj.id)}
-            >
-              <div className="absolute -inset-0.5 bg-gradient-to-r from-neon-blue to-electric-purple rounded-2xl blur opacity-20 group-hover:opacity-60 transition duration-1000 group-hover:duration-200"></div>
-
-              <div className="relative h-full bg-black/80 backdrop-blur-xl border border-glass-border rounded-2xl flex flex-col overflow-hidden transition-all duration-300">
-                {proj.image && (
-                  <div className="h-48 w-full overflow-hidden relative border-b border-glass-border/30 shrink-0">
-                    <div className="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors duration-500 z-10" />
-                    <img src={proj.image} alt={proj.title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
-                  </div>
-                )}
-
-                <div className="p-8 flex flex-col flex-grow relative overflow-hidden">
-                  {/* Decorative background circle */}
-                  <div className={`absolute -right-20 -top-20 w-64 h-64 bg-gradient-to-br ${proj.color} rounded-full opacity-10 blur-[50px] group-hover:opacity-30 transition-opacity duration-500`}></div>
-
-                  <div className="flex justify-between items-start mb-6 relative z-10">
-                    <div className="p-3 glass rounded-xl inline-block">
-                      {proj.icon}
-                    </div>
-                    <div className="flex gap-3">
-                      <a href={proj.github} target="_blank" rel="noreferrer" className="text-gray-400 hover:text-white transition-colors p-2" onClick={(e) => e.stopPropagation()}>
-                        <Github size={20} />
-                      </a>
-                      {proj.demo && (
-                        <a href={proj.demo} target="_blank" rel="noreferrer" className="text-gray-400 hover:text-neon-blue transition-colors p-2" onClick={(e) => e.stopPropagation()}>
-                          <ExternalLink size={20} />
-                        </a>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="relative z-10 flex-grow">
-                    <span className="text-xs font-mono text-neon-blue mb-2 block">{proj.category}</span>
-                    <h3 className="text-2xl font-bold text-white mb-4 group-hover:text-electric-purple transition-colors">{proj.title}</h3>
-                    <p className="text-gray-400 leading-relaxed mb-8">{proj.shortDesc}</p>
-                  </div>
-
-                  <div className="mt-auto relative z-10 pt-6 border-t border-glass-border/50">
-                    <div className="flex flex-wrap gap-2 text-sm font-mono text-gray-400">
-                      {proj.techStack.slice(0, 4).map((tech, i) => (
-                        <span key={i} className="bg-white/5 px-2 py-1 rounded border border-white/5">{tech}</span>
-                      ))}
-                      {proj.techStack.length > 4 && <span className="px-2 py-1">+{proj.techStack.length - 4}</span>}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-
-      {/* Modal Popup */}
-      <AnimatePresence>
-        {selectedProject && project && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6" onClick={() => setSelectedProject(null)}>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="absolute inset-0 bg-black/80 backdrop-blur-sm"
-            ></motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto glass-panel rounded-2xl border-neon-blue/30 p-6 sm:p-10 shadow-[0_0_50px_rgba(0,0,0,0.8)]"
-            >
-              <button
-                onClick={() => setSelectedProject(null)}
-                className="absolute top-4 right-4 sm:top-6 sm:right-6 p-2 rounded-full glass hover:bg-white/10 text-gray-400 hover:text-white transition-colors z-20"
-              >
-                <X size={24} />
-              </button>
-
-              {project.image && (
-                <div className="w-full h-48 sm:h-80 mb-8 rounded-xl overflow-hidden relative border border-glass-border/30 mt-12 sm:mt-0">
-                  <img src={project.image} alt={project.title} className="w-full h-full object-cover" />
-                </div>
-              )}
-
-              <div className="mb-6">
-                <span className="inline-block py-1 px-3 rounded-full border border-electric-purple/30 bg-electric-purple/10 text-electric-purple text-xs font-mono mb-4">
-                  {project.category}
+    <section id="projects" ref={ref} className="px-3 sm:px-6 py-8 bg-[#f5f5f2]">
+      {/* Monumental Rounded Dark Band — EXACT Baskara Ref 5 centerpiece! */}
+      <div className="mx-auto max-w-[1440px] rounded-[2.25rem] sm:rounded-[3rem] bg-[#0b0b0d] text-white px-5 sm:px-10 lg:px-14 py-16 sm:py-24">
+        <div className="mx-auto max-w-6xl">
+          {/* Header */}
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+            <div>
+              <span className="text-xs font-mono uppercase tracking-[0.2em] text-[#d4f84a] mb-3 block">
+                (Selected Work)
+              </span>
+              <h2 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-[-0.045em] leading-[0.98]">
+                My Best{" "}
+                <span className="font-serif-italic font-normal text-[#d4f84a] text-[1.08em]">
+                  Projects
                 </span>
-                <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight mb-2">{project.title}</h2>
-              </div>
+              </h2>
+            </div>
 
-              <div className="flex gap-4 mb-8 border-b border-glass-border pb-6">
-                <a href={project.github} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-sm font-medium text-gray-300 hover:text-white transition-colors bg-white/5 px-4 py-2 rounded-md">
-                  <Github size={18} /> Source Code
-                </a>
-                {project.demo && (
-                  <a href={project.demo} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-sm font-medium text-neon-blue hover:text-white hover:bg-neon-blue/20 transition-colors border border-neon-blue/30 px-4 py-2 rounded-md">
-                    <ExternalLink size={18} /> Live Demo
-                  </a>
-                )}
-              </div>
+            <a
+              href={SITE_CONFIG.socials.github}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-white/20 text-sm text-white hover:bg-[#d4f84a] hover:text-[#0b0b0d] hover:border-[#d4f84a] transition-all self-start md:self-auto"
+            >
+              See All on GitHub <ArrowUpRight size={15} />
+            </a>
+          </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 mb-8">
-                <div className="sm:col-span-2">
-                  <h3 className="text-xl font-semibold mb-3 text-white">Overview</h3>
-                  <p className="text-gray-300 leading-relaxed">{project.fullDesc}</p>
-                </div>
-                <div>
-                  <h3 className="text-xl font-semibold mb-3 text-white">Technologies</h3>
+          {/* Featured Spotlight Cards with giant watermark index (Portfon Ref 7!) */}
+          <div className="space-y-6 mb-6">
+            {featured.map((proj, i) => (
+              <article
+                key={proj.id}
+                onClick={() => setSelected(proj)}
+                className="proj-card group relative rounded-3xl bg-white text-[#0b0b0d] p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center overflow-hidden cursor-pointer hover:shadow-[0_24px_70px_rgba(212,248,74,0.12)] transition-shadow"
+              >
+                {/* Giant subtle watermark number */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-6 right-8 text-[8rem] sm:text-[11rem] font-extrabold leading-none text-black/[0.045] select-none"
+                >
+                  0{i + 1}
+                </span>
+
+                <div className="lg:col-span-5 relative z-10 flex flex-col justify-between gap-5">
+                  <div>
+                    <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#5c5c66] mb-2">
+                      {proj.category} · {proj.year}
+                    </p>
+                    <h3 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] mb-2">
+                      {proj.title}
+                    </h3>
+                    <p className="text-sm font-medium text-[#0b0b0d]/75 mb-4">
+                      {proj.subtitle}
+                    </p>
+                    <p className="text-sm sm:text-base text-[#5c5c66] leading-relaxed">
+                      {proj.shortDesc}
+                    </p>
+                  </div>
+
                   <div className="flex flex-wrap gap-2">
-                    {project.techStack.map(tech => (
-                      <span key={tech} className="text-sm font-mono text-neon-blue bg-neon-blue/10 px-2 py-1 rounded border border-neon-blue/20">
-                        {tech}
+                    {proj.techStack.slice(0, 4).map((t) => (
+                      <span
+                        key={t}
+                        className="text-xs px-3 py-1 rounded-full bg-[#f5f5f2] border border-black/[0.07] font-medium"
+                      >
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2.5 pt-2">
+                    <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0b0b0d] text-white text-xs font-semibold group-hover:bg-[#d4f84a] group-hover:text-[#0b0b0d] transition-colors">
+                      Explore Project <ArrowUpRight size={14} />
+                    </span>
+                    <a
+                      href={proj.github}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      aria-label={`${proj.title} GitHub`}
+                      className="w-9 h-9 rounded-full border border-black/15 flex items-center justify-center hover:bg-black hover:text-white transition-colors"
+                    >
+                      <Github size={15} />
+                    </a>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-7 relative z-10 aspect-[16/10] rounded-2xl overflow-hidden bg-[#f5f5f2] border border-black/10">
+                  <img
+                    src={proj.image}
+                    alt={proj.title}
+                    className="w-full h-full object-cover object-top group-hover:scale-[1.04] transition-transform duration-700"
+                  />
+                </div>
+              </article>
+            ))}
+          </div>
+
+          {/* Balanced 3-Column Secondary Project Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {secondary.map((proj) => (
+              <article
+                key={proj.id}
+                onClick={() => setSelected(proj)}
+                className="proj-card group rounded-3xl bg-[#16161b] border border-white/10 p-4 flex flex-col cursor-pointer hover:border-[#d4f84a]/60 transition-colors"
+              >
+                <div className="aspect-[16/10] rounded-2xl overflow-hidden bg-black mb-5">
+                  <img
+                    src={proj.image}
+                    alt={proj.title}
+                    className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700"
+                  />
+                </div>
+
+                <div className="px-2 pb-2 flex flex-col flex-grow justify-between">
+                  <div>
+                    <div className="flex items-start justify-between gap-2 mb-1.5">
+                      <h3 className="text-lg font-bold tracking-tight text-white group-hover:text-[#d4f84a] transition-colors">
+                        {proj.title}
+                      </h3>
+                      <ArrowUpRight
+                        size={16}
+                        className="text-white/40 group-hover:text-[#d4f84a] shrink-0 mt-0.5 transition-colors"
+                      />
+                    </div>
+                    <p className="text-xs text-[#9c9ca8] mb-3">
+                      {proj.category} · {proj.year}
+                    </p>
+                    <p className="text-sm text-[#9c9ca8] leading-relaxed mb-4 line-clamp-2">
+                      {proj.shortDesc}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {proj.techStack.slice(0, 3).map((t) => (
+                      <span
+                        key={t}
+                        className="text-[11px] px-2.5 py-0.5 rounded-full bg-white/[0.06] text-white/80"
+                      >
+                        {t}
                       </span>
                     ))}
                   </div>
                 </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Modal */}
+      <AnimatePresence>
+        {selected && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="fixed inset-0 z-[120] flex items-center justify-center p-4 sm:p-6"
+            onClick={() => setSelected(null)}
+          >
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="absolute inset-0 bg-black/80 backdrop-blur-md"
+            />
+            <motion.div
+              initial={{ opacity: 0, y: 20, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 12, scale: 0.97 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative z-10 w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white text-[#0b0b0d] shadow-2xl"
+            >
+              <button
+                type="button"
+                onClick={() => setSelected(null)}
+                aria-label="Close modal"
+                className="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-black text-white flex items-center justify-center hover:bg-[#d4f84a] hover:text-black transition-colors cursor-pointer"
+              >
+                <X size={16} />
+              </button>
+
+              <div className="aspect-[16/9] overflow-hidden border-b border-black/10">
+                <img
+                  src={selected.image}
+                  alt={selected.title}
+                  className="w-full h-full object-cover object-top"
+                />
               </div>
 
-              <div>
-                <h3 className="text-xl font-semibold mb-4 text-white">Key Features</h3>
-                <ul className="space-y-3">
-                  {project.features.map((feat, i) => (
-                    <li key={i} className="flex items-start gap-3 text-gray-300">
-                      <div className="mt-1.5 w-1.5 h-1.5 rounded-full bg-electric-purple shrink-0"></div>
-                      <span className="leading-relaxed">{feat}</span>
+              <div className="p-7 sm:p-9 space-y-5">
+                <div>
+                  <p className="text-xs font-mono uppercase tracking-widest text-[#5c5c66] mb-1">
+                    {selected.category} · {selected.year}
+                  </p>
+                  <h2 className="text-3xl font-extrabold tracking-tight">
+                    {selected.title}
+                  </h2>
+                  <p className="text-sm text-[#5c5c66] mt-1">
+                    {selected.subtitle}
+                  </p>
+                </div>
+
+                <p className="text-sm sm:text-base text-[#5c5c66] leading-relaxed">
+                  {selected.fullDesc}
+                </p>
+
+                <ul className="space-y-2 text-sm text-[#0b0b0d]">
+                  {selected.features.map((f) => (
+                    <li key={f} className="flex items-start gap-2.5">
+                      <span className="mt-1.5 w-2 h-2 rounded-full bg-[#d4f84a] border border-black/20 shrink-0" />
+                      <span>{f}</span>
                     </li>
                   ))}
                 </ul>
-              </div>
 
+                <div className="flex flex-wrap gap-2">
+                  {selected.techStack.map((t) => (
+                    <span
+                      key={t}
+                      className="text-xs px-3 py-1 rounded-full bg-[#f5f5f2] border border-black/10 font-medium"
+                    >
+                      {t}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap gap-3 pt-4 border-t border-black/10">
+                  {selected.demo && (
+                    <a
+                      href={selected.demo}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#d4f84a] text-[#0b0b0d] text-sm font-bold"
+                    >
+                      Live Site <ArrowUpRight size={15} />
+                    </a>
+                  )}
+                  <a
+                    href={selected.github}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0b0b0d] text-white text-sm font-semibold"
+                  >
+                    <Github size={15} /> Source Code
+                  </a>
+                </div>
+              </div>
             </motion.div>
           </div>
         )}
