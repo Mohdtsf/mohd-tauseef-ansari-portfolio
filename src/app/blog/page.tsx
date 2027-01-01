@@ -1,55 +1,74 @@
-import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
+import Link from "next/link";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 
 export const metadata = {
-  title: 'Blog | Mohd Tauseef Ansari',
-  description: 'Thoughts, research, and tutorials on Full-Stack Development and Cyber Security.',
+  title: "Writing & Research | Mohd Tauseef Ansari",
+  description:
+    "Notes, architecture essays, and research on AI/ML, RAG pipelines, cyber security, and full-stack software engineering.",
 };
 
 export default function BlogIndex() {
-  // Placeholder blog posts
   const posts = [
     {
-      slug: 'ai-driven-anomaly-detection',
-      title: 'Exploring AI-Driven Anomaly Detection in Zero-Day Networks',
-      date: '2025-10-15',
-      excerpt: 'How Isolation Forests can detect unseen threats in network traffic better than traditional signature-based systems.',
-      tags: ['AI', 'Cyber Security']
+      slug: "ai-driven-anomaly-detection",
+      title: "Exploring AI-Driven Anomaly Detection in Zero-Day Networks",
+      date: "2025-10-15",
+      excerpt:
+        "How Isolation Forests detect unseen anomalies in network traffic more effectively than static signature-based rules.",
+      tags: ["AI & ML", "Network Security"],
     },
     {
-      slug: 'modern-react-architecture',
-      title: 'Architecting Scalable React Applications in 2026',
-      date: '2025-08-02',
-      excerpt: 'Best practices for managing state, side effects, and async data in complex Next.js single-page applications.',
-      tags: ['React', 'Frontend', 'Next.js']
-    }
+      slug: "modern-react-architecture",
+      title: "Architecting Scalable React & Next.js Applications",
+      date: "2025-08-02",
+      excerpt:
+        "Patterns for component-driven design, resilient state management, and fast API orchestration in production apps.",
+      tags: ["React", "Next.js", "TypeScript"],
+    },
   ];
 
   return (
-    <div className="container mx-auto px-6 max-w-4xl py-32">
-      <Link href="/" className="inline-flex items-center gap-2 text-gray-400 hover:text-neon-blue transition-colors mb-12">
-        <ArrowLeft size={16} /> Back to Portfolio
+    <div className="mx-auto max-w-4xl px-6 pt-36 pb-24">
+      <Link
+        href="/"
+        className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-muted hover:text-accent transition-colors mb-12"
+      >
+        <ArrowLeft size={14} /> Back to Portfolio
       </Link>
-      
-      <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">Writing & Research</h1>
-      <p className="text-gray-400 text-lg mb-16 max-w-2xl">Thoughts on software architecture, AI integration, cyber security research, and tutorials on modern web full-stack development.</p>
-      
-      <div className="space-y-12">
-        {posts.map(post => (
-          <article key={post.slug} className="group relative">
-            <div className="absolute -left-6 top-0 bottom-0 w-1 bg-neon-blue rounded-full scale-y-0 group-hover:scale-y-100 origin-top transition-transform duration-300"></div>
-            
+
+      <h1 className="text-4xl sm:text-6xl font-semibold tracking-[-0.03em] text-bone mb-5">
+        Writing &amp;{" "}
+        <span className="font-serif-accent text-accent font-normal text-[1.08em]">
+          notes
+        </span>
+      </h1>
+      <p className="text-muted text-base sm:text-lg mb-16 max-w-2xl leading-relaxed">
+        Thoughts on Generative AI, RAG pipelines, cyber security research, and building dependable full-stack software.
+      </p>
+
+      <div className="border-t border-line">
+        {posts.map((post) => (
+          <article key={post.slug} className="border-b border-line py-9 group">
             <Link href={`/blog/${post.slug}`} className="block">
-              <time className="text-sm font-mono text-electric-purple mb-2 block">{post.date}</time>
-              <h2 className="text-2xl font-bold text-gray-200 group-hover:text-neon-blue transition-colors mb-3">
+              <div className="flex items-center justify-between gap-4 mb-3">
+                <time className="font-mono text-xs text-accent">{post.date}</time>
+                <ArrowUpRight
+                  size={16}
+                  className="text-dim group-hover:text-accent group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
+                />
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-bone group-hover:text-accent transition-colors mb-3">
                 {post.title}
               </h2>
-              <p className="text-gray-400 leading-relaxed mb-4">
+              <p className="text-muted text-sm sm:text-base leading-relaxed mb-4 max-w-2xl">
                 {post.excerpt}
               </p>
-              <div className="flex gap-2">
-                {post.tags.map(tag => (
-                  <span key={tag} className="text-xs bg-white/5 border border-white/10 px-2 py-1 rounded text-gray-300">
+              <div className="flex flex-wrap gap-2">
+                {post.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="font-mono text-[11px] px-2.5 py-1 rounded-sm bg-surface border border-line text-muted"
+                  >
                     {tag}
                   </span>
                 ))}
