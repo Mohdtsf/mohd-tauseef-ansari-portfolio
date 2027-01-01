@@ -1,50 +1,28 @@
-import { ImageResponse } from 'next/og';
+import { ImageResponse } from "next/og";
 
-// Image metadata
-export const size = {
-  width: 32,
-  height: 32,
-};
-export const contentType = 'image/png';
+export const size = { width: 32, height: 32 };
+export const contentType = "image/png";
 
-// Image generation
 export default function Icon() {
   return new ImageResponse(
     (
-      // ImageResponse JSX element
       <div
         style={{
-          width: '100%',
-          height: '100%',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: '#05050A',
-          padding: '2px',
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          borderRadius: "8px",
+          background: "#0b0b0d",
+          color: "#d4f84a",
+          fontSize: 16,
+          fontWeight: 800,
         }}
       >
-        <div
-          style={{
-            fontSize: 14,
-            color: '#00F5FF',
-            width: '100%',
-            height: '100%',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            border: '1px solid #00F5FF',
-            borderRadius: '4px',
-            fontWeight: 'bold',
-            fontFamily: 'monospace',
-          }}
-        >
-          &gt;_
-        </div>
+        T
       </div>
     ),
-    // ImageResponse options
-    {
-      ...size,
-    }
+    { ...size }
   );
 }

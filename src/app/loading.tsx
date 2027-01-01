@@ -1,16 +1,9 @@
 export default function Loading() {
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-md">
-      <div className="flex flex-col items-center gap-6">
-        <div className="relative w-20 h-20">
-          <div className="absolute inset-0 border-4 border border-neon-blue/20 rounded-full"></div>
-          <div className="absolute inset-0 border-4 border-t-neon-blue border-r-transparent border-b-transparent border-l-transparent rounded-full animate-spin"></div>
-          <div className="absolute inset-2 border-4 border-t-transparent border-r-electric-purple border-b-transparent border-l-transparent rounded-full animate-spin" style={{ animationDirection: 'reverse', animationDuration: '1.5s' }}></div>
-        </div>
-        <div className="text-neon-blue font-mono tracking-widest text-sm animate-pulse">
-          INITIALIZING...
-        </div>
-      </div>
+    <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#0b0b0d] text-[#f5f5f2] px-6 text-center">
+      <p className="text-3xl sm:text-5xl font-extrabold tracking-[-0.04em] animate-pulse">
+        Mohd Tauseef <span className="font-serif-italic font-normal text-[#d4f84a]">Ansari</span>
+      </p>
     </div>
   );
 }
